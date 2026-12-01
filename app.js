@@ -8,8 +8,7 @@ const modelSelect = document.querySelector("#model-select");
 const countSelect = document.querySelector("#count-select");
 const ratioSelect = document.querySelector("#ratio-select");
 const gridGallery = document.querySelector(".gallery-grid");
-
-const API_KEY = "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";
+const API_KEY = process.env.API_KEY;
 
 const examplePrompts = [
   "A magic forest with glowing plants and fairy homes among giant mushrooms",
