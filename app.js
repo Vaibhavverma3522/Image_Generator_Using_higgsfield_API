@@ -1,3 +1,5 @@
+import { InferenceClient } from "https://cdn.jsdelivr.net/npm/@huggingface/inference@3.15.0/+esm";
+
 const themeToggle = document.querySelector(".theme-toggle");
 const promptForm = document.querySelector(".prompt-form");
 const promptInput = document.querySelector(".prompt-input");
@@ -6,6 +8,9 @@ const modelSelect = document.querySelector("#model-select");
 const countSelect = document.querySelector("#count-select");
 const ratioSelect = document.querySelector("#ratio-select");
 const gridGallery = document.querySelector(".gallery-grid");
+
+const API_KEY = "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";
+
 const examplePrompts = [
   "A magic forest with glowing plants and fairy homes among giant mushrooms",
   "An old steampunk airship floating through golden clouds at sunset",
@@ -53,12 +58,12 @@ const getImageDimensions = (aspectRatio, baseSize = 512) => {
   const scaleFactor = baseSize / Math.sqrt(width * height);
 
   let calculatedWidth = Math.round(width * scaleFactor);
-  let calculatedHeight = Math.round(height * scaleFactor);
+  let calculatedheight = Math.round(height * scaleFactor);
 
   calculatedWidth = Math.floor(calculatedWidth / 16) * 16;
-  calculatedHeight = Math.floor(calculatedHeight / 16) * 16;
+  calculatedheight = Math.floor(calculatedheight / 16) * 16;
 
-  return { width: calculatedWidth, height: calculatedHeight };
+  return { width: calculatedWidth, height: calculatedheight };
 };
 
 const updateImageCard = (imgIndex, imgUrl) => {
@@ -67,7 +72,7 @@ const updateImageCard = (imgIndex, imgUrl) => {
 
   imgCard.classList.remove("loading");
   imgCard.innerHTML = `<img src="${imgUrl}" alt="" class="result-img" />
-    <div class="img-overlay">
+    <div class="img-overlay"}>
         <a href="${imgUrl}" class="img-download-btn" download="${Date.now()}.png">
             <i class="fa-solid fa-download"></i>
         </a>
@@ -108,27 +113,20 @@ const generateImages = async (
   promptText,
 ) => {
   const { width, height } = getImageDimensions(aspectRatio);
+  const client = new InferenceClient(API_KEY);
+ 
   const imagePromises = Array.from({ length: imageCount }, async (_, i) => {
     try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: selectedModel,
-          prompt: promptText,
-          width,
-          height,
-        }),
+      const imageBlob = await client.textToImage({
+        model: selectedModel,
+        inputs: promptText,
+        provider: "auto",
+        parameters: { width, height },
       });
-      if (!response.ok) {
-        const { error } = await response.json().catch(() => ({}));
-        throw new Error(error || `Request failed (${response.status})`);
-      }
-      const imageBlob = await response.blob();
  
       updateImageCard(i, URL.createObjectURL(imageBlob));
     } catch (error) {
-      console.error(`Image ${i} failed:`, error);
+      console.log(`Image ${i} failed:`, error);
  
       // Show the failure on the card itself instead of leaving
       // a spinner running forever with no explanation.
@@ -137,7 +135,7 @@ const generateImages = async (
         cardEl.classList.remove("loading");
         cardEl.classList.add("error");
         const st = cardEl.querySelector(".status-text");
-        if (st) st.textContent = error.message || "Failed to generate image";
+        if (st) st.textContent = "Failed to generate image";
       }
     }
   });
@@ -167,3 +165,4 @@ promptBtn.addEventListener("click", () => {
 
 promptForm.addEventListener("submit", handleFormSubmit);
 themeToggle.addEventListener("click", toggleTheme);
+
