@@ -11,6 +11,8 @@ Higgsfield).
    with permission to use inference providers. Keep `.env` private.
 4. Run `npm start` and open <http://localhost:3000>.
 
+The browser files are in `public/`; Vercel serves this directory as static assets.
+
 The browser sends image requests to the local server. The server reads the token
 from its environment and calls Hugging Face, so the token is not shipped to the
 browser. For deployment, set `HF_API_TOKEN` in the hosting provider's server

@@ -5,7 +5,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: "32kb" }));
-app.use(express.static("."));
+app.use(express.static("public"));
 
 app.post("/api/generate", async (req, res) => {
   const { model, prompt, width, height } = req.body ?? {};
